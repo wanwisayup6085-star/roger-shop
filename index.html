@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roger Shop — Welcome to roger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070607;
+      --panel: #120d10;
+      --panel-2: #191115;
+      --border: rgba(255, 59, 92, 0.25);
+      --red: #ff2a4b;
+      --red-dark: #9e1128;
+      --red-glow: rgba(255, 42, 75, 0.35);
+      --text: #f7f2f3;
+      --muted: #b5a3a8;
+      --ok: #22c55e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at top, #22090f 0%, var(--bg) 58%);
+      color: var(--text);
+      font-family: 'Kanit', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Falling clovers */
+    #clover-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .clover {
+      position: fixed;
+      top: -40px;
+      color: rgba(255, 59, 92, 0.28);
+      user-select: none;
+      animation: fallClover linear infinite;
+      filter: drop-shadow(0 0 6px rgba(255, 42, 75, 0.25));
+    }
+    @keyframes fallClover {
+      0% { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(110vh) rotate(540deg); opacity: 0; }
+    }
+
+    /* Clear star burst on click/touch */
+    .star-burst {
+      position: fixed;
+      width: var(--size, 14px);
+      height: var(--size, 14px);
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%) scale(0.4);
+      animation: starPop 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .star-burst svg { width: 100%; height: 100%; overflow: visible; }
+    @keyframes starPop {
+      0% { transform: translate(-50%, -50%) translate(0, 0) scale(0.35) rotate(0deg); opacity: 1; }
+      100% { transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, -36px)) scale(1.25) rotate(75deg); opacity: 0; }
+    }
+
+    /* Layout */
+    .wrap { position: relative; z-index: 2; max-width: 1080px; margin: 0 auto; padding: 18px 16px 110px; }
+
+    header {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: rgba(14, 9, 12, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; letter-spacing: 0.4px; }
+    .brand-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--red); box-shadow: 0 0 12px var(--red); }
+
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255, 42, 75, 0.14);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:hover { transform: translateY(-1px); background: #26141b; }
+    button.primary {
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      border-color: rgba(255, 110, 132, 0.45);
+      box-shadow: 0 6px 20px var(--red-glow);
+    }
+    button.primary:hover { box-shadow: 0 8px 26px rgba(255, 42, 75, 0.55); }
+    button.danger { background: rgba(185, 28, 28, 0.25); border-color: rgba(248, 113, 113, 0.4); }
+
+    /* Welcome frame */
+    .welcome-box {
+      margin-top: 22px;
+      padding: 28px 22px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(255, 42, 75, 0.16), rgba(14, 9, 12, 0.92) 55%);
+      border: 1px solid rgba(255, 59, 92, 0.45);
+      box-shadow: 0 0 38px rgba(255, 42, 75, 0.18), inset 0 0 24px rgba(255, 42, 75, 0.08);
+      text-align: center;
+    }
+    .welcome-title {
+      font-size: clamp(1.9rem, 5vw, 3rem);
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(255, 42, 75, 0.75);
+      letter-spacing: 0.5px;
+    }
+    .welcome-sub { color: var(--muted); margin-top: 6px; font-size: 0.98rem; }
+    .welcome-btns { margin-top: 18px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Sections */
+    .section-head {
+      margin: 26px 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-head h2 { font-size: 1.25rem; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+
+    /* Product grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 14px; }
+    .card {
+      background: linear-gradient(180deg, var(--panel-2), var(--panel));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 42, 75, 0.16);
+      color: #ff9aa9;
+      border: 1px solid rgba(255, 42, 75, 0.3);
+      white-space: nowrap;
+    }
+    .price { font-size: 1.35rem; font-weight: 700; color: #ff6b81; }
+    .qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 8px;
+    }
+    .qty-btn { width: 34px; height: 34px; padding: 0; border-radius: 9px; font-size: 1.1rem; }
+    .qty-val { font-weight: 700; min-width: 28px; text-align: center; }
+
+    /* History */
+    .history-list { display: grid; gap: 10px; }
+    .history-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .code-box {
+      margin-top: 8px;
+      width: 100%;
+      background: #090608;
+      border: 1px dashed rgba(255, 59, 92, 0.45);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      color: #ffd6dd;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #140d11;
+      border: 1px solid rgba(255, 59, 92, 0.45);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 5px; }
+    input, textarea, select {
+      width: 100%;
+      font-family: inherit;
+      color: var(--text);
+      background: #0b0709;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--red); }
+
+    /* 2-minute progress bar */
+    .timer-track {
+      width: 100%;
+      height: 14px;
+      background: #241318;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 10px 0;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--red), #ff7a8f);
+      transition: width 1s linear;
+    }
+    .check-circle {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      margin: 10px auto 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(34, 197, 94, 0.16);
+      border: 2px solid var(--ok);
+      color: var(--ok);
+      font-size: 2.3rem;
+      box-shadow: 0 0 28px rgba(34, 197, 94, 0.35);
+    }
+
+    /* Bottom-left Clover Music Icon */
+    .clover-music-btn {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 60;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #3a0b15, #12070a);
+      border: 2px solid rgba(255, 69, 98, 0.65);
+      box-shadow: 0 8px 26px rgba(255, 42, 75, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 1.75rem;
+      color: #ff6b81;
+      padding: 0;
+    }
+    .clover-music-btn.playing {
+      animation: spinClover 4.5s linear infinite;
+      box-shadow: 0 0 24px rgba(255, 42, 75, 0.85);
+    }
+    @keyframes spinClover {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn.active { background: var(--red); border-color: var(--red); }
+    .admin-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #0c080a;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 22px;
+      z-index: 200;
+      background: #1a0f14;
+      border: 1px solid var(--red);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.22s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div id="clover-layer"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>ROGER SHOP</span>
+      </div>
+      <div class="nav-actions">
+        <div class="pill">ยอดคงเหลือ: <strong id="balance-view">0.00</strong> ฿</div>
+        <button class="primary" onclick="openTopup()">เติมเงิน</button>
+        <button onclick="openAdminModal()">หลังบ้าน</button>
+      </div>
+    </header>
+
+    <section class="welcome-box">
+      <div class="welcome-title">Welcome to roger</div>
+      <div class="welcome-sub">เว็บกดสินค้าอัตโนมัติ ชำระเงินแล้วรับโค้ด/ข้อมูลได้ทันที เพิ่ม-ลดจำนวนได้</div>
+      <div class="welcome-btns">
+        <button class="primary" onclick="document.getElementById('shop-section').scrollIntoView({behavior:'smooth'})">เลือกสินค้า</button>
+        <button onclick="openTopup()">เติมเงินเข้าระบบ</button>
+      </div>
+    </section>
+
+    <section id="shop-section">
+      <div class="section-head">
+        <h2>รายการสินค้า</h2>
+        <span class="muted" id="product-count"></span>
+      </div>
+      <div class="grid" id="product-grid"></div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>ประวัติการรับสินค้า</h2>
+        <span class="muted">บันทึกในเบราว์เซอร์นี้</span>
+      </div>
+      <div class="history-list" id="history-list"></div>
+    </section>
+  </div>
+
+  <!-- Clover Music Toggle Button (Bottom-Left) -->
+  <button class="clover-music-btn" id="clover-music-btn" title="เปิด/ปิดเพลงพื้นหลัง" onclick="toggleMusic()">
+    ☘
+  </button>
+
+  <!-- Hidden YouTube Player Container -->
+  <div id="yt-holder" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;"></div>
+
+  <!-- Topup Modal -->
+  <div class="modal-backdrop" id="topup-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>เติมเงินเข้าระบบ</h3>
+        <button onclick="closeTopup()">ปิด</button>
+      </div>
+
+      <div id="topup-step-1">
+        <div class="field">
+          <label>จำนวนเงินที่ต้องการเติม (บาท)</label>
+          <input type="number" id="topup-amount" min="1" step="1" placeholder="เช่น 50, 100, 300" />
+        </div>
+        <button class="primary" style="width:100%" onclick="goTopupPayment()">ไปหน้าเลขบัญชี</button>
+      </div>
+
+      <div id="topup-step-2" style="display:none">
+        <div class="card" style="margin-bottom:12px">
+          <div>ธนาคาร: <strong id="bank-name-view"></strong></div>
+          <div>เลขบัญชี: <strong id="bank-acc-view"></strong></div>
+          <div>ชื่อบัญชี: <strong id="bank-holder-view"></strong></div>
+          <div>ยอดที่ต้องโอน: <strong id="topup-amount-view" style="color:#ff6b81"></strong> ฿</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.9rem">
+          <span>เวลาชำระเงินคงเหลือ</span>
+          <strong id="timer-text">02:00</strong>
+        </div>
+        <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+        <button class="primary" style="width:100%;margin-top:8px" onclick="confirmTopupPaid()">ยืนยันว่าชำระเงินแล้ว</button>
+      </div>
+
+      <div id="topup-step-3" style="display:none;text-align:center">
+        <div class="check-circle">✓</div>
+        <h3>เติมเงินสำเร็จ</h3>
+        <p class="muted" id="topup-done-text" style="margin:6px 0 14px"></p>
+        <button class="primary" onclick="closeTopup()">กลับไปเลือกสินค้า</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div class="modal-backdrop" id="admin-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>ระบบหลังบ้าน</h3>
+        <button onclick="closeAdminModal()">ปิด</button>
+      </div>
+
+      <div id="admin-login">
+        <div class="field">
+          <label>รหัสผ่านหลังบ้าน (PIN)</label>
+          <input type="password" id="admin-pin-input" placeholder="กรอกรหัส PIN" onkeydown="if(event.key==='Enter')loginAdmin()" />
+        </div>
+        <button class="primary" style="width:100%" onclick="loginAdmin()">เข้าสู่ระบบ</button>
+      </div>
+
+      <div id="admin-panel" style="display:none">
+        <div class="tabs">
+          <button class="tab-btn active" id="tab-products" onclick="switchAdminTab('products')">สินค้า & สต็อก</button>
+          <button class="tab-btn" id="tab-settings" onclick="switchAdminTab('settings')">ตั้งค่าเพลง / บัญชี / PIN</button>
+        </div>
+
+        <div id="admin-tab-products">
+          <div class="field">
+            <label>ชื่อสินค้า</label>
+            <input id="new-p-name" placeholder="เช่น ฮอตเมลไม่มีสำรอง" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="field">
+              <label>ราคา (บาท)</label>
+              <input type="number" id="new-p-price" min="1" placeholder="15" />
+            </div>
+            <div class="field">
+              <label>หมวดหมู่</label>
+              <input id="new-p-cat" placeholder="Hotmail / IG" />
+            </div>
+          </div>
+          <div class="field">
+            <label>สต็อกโค้ด/บัญชี (1 บรรทัด = 1 ชิ้น)</label>
+            <textarea id="new-p-stocks" rows="4" placeholder="mail1@hotmail.com:pass1&#10;mail2@hotmail.com:pass2"></textarea>
+          </div>
+          <button class="primary" style="width:100%;margin-bottom:14px" onclick="addProduct()">เพิ่มสินค้า</button>
+          <div id="admin-product-list"></div>
+        </div>
+
+        <div id="admin-tab-settings" style="display:none">
+          <div class="field">
+            <label>ลิงก์เพลงพื้นหลัง YouTube</label>
+            <input id="cfg-yt-url" placeholder="https://www.youtube.com/watch?v=... หรือ youtu.be/..." />
+          </div>
+          <div class="field">
+            <label>ธนาคารรับโอน</label>
+            <input id="cfg-bank-name" />
+          </div>
+          <div class="field">
+            <label>เลขบัญชี</label>
+            <input id="cfg-bank-acc" />
+          </div>
+          <div class="field">
+            <label>ชื่อบัญชี</label>
+            <input id="cfg-bank-holder" />
+          </div>
+          <button class="primary" style="width:100%;margin-bottom:16px" onclick="saveSettings()">บันทึกการตั้งค่า</button>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0" />
+          <div class="field">
+            <label>เปลี่ยนรหัส PIN หลังบ้านใหม่</label>
+            <input type="password" id="cfg-new-pin" placeholder="กรอก PIN ใหม่อย่างน้อย 4 ตัว" />
+          </div>
+          <button style="width:100%" onclick="changeAdminPin()">อัปเดตรหัส PIN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'roger_shop_v1';
+    const DEFAULT_STATE = {
+      balance: 0,
+      adminPin: '1234',
+      ytUrl: '',
+      bank: {
+        name: 'กสิกรไทย (KBANK)',
+        acc: '000-0-00000-0',
+        holder: 'ROGER SHOP'
+      },
+      products: [
+        {
+          id: 'p-hotmail-nosub',
+          name: 'ฮอตเมลไม่มีสำรอง',
+          category: 'Hotmail',
+          price: 5,
+          stocks: ['hm_nosub_01:pass123', 'hm_nosub_02:pass123', 'hm_nosub_03:pass123']
+        },
+        {
+          id: 'p-hotmail-sub',
+          name: 'ฮอตเมลมีสำรอง',
+          category: 'Hotmail',
+          price: 12,
+          stocks: ['hm_sub_01:pass456', 'hm_sub_02:pass456']
+        },
+        {
+          id: 'p-ig-empty',
+          name: 'acc ig เปล่า',
+          category: 'Instagram',
+          price: 15,
+          stocks: ['ig_empty_01:pass789', 'ig_empty_02:pass789']
+        },
+        {
+          id: 'p-ig-real',
+          name: 'acc ig ฟอลเรียล',
+          category: 'Instagram',
+          price: 89,
+          stocks: ['ig_real_01:pass999']
+        }
+      ],
+      history: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          bank: { ...DEFAULT_STATE.bank, ...(parsed.bank || {}) }
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+    const qtyMap = {};
+    let adminAuthed = false;
+    let musicPlaying = false;
+    let timerInterval = null;
+    let pendingTopupAmount = 0;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    /* Falling 4-leaf clovers */
+    (function initClovers() {
+      const layer = document.getElementById('clover-layer');
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement('div');
+        el.className = 'clover';
+        el.textContent = '☘';
+        el.style.left = Math.random() * 100 + '%';
+        el.style.fontSize = (14 + Math.random() * 14) + 'px';
+        el.style.animationDuration = (8 + Math.random() * 10) + 's';
+        el.style.animationDelay = (-Math.random() * 12) + 's';
+        layer.appendChild(el);
+      }
+    })();
+
+    /* Clear star burst on click/touch */
+    function spawnStars(x, y) {
+      const count = 6;
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement('div');
+        star.className = 'star-burst';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4);
+        const dist = 24 + Math.random() * 34;
+        star.style.left = x + 'px';
+        star.style.top = y + 'px';
+        star.style.setProperty('--size', (10 + Math.random() * 10) + 'px');
+        star.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        star.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+        star.innerHTML = `
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2 L14.8 9.2 L22 12 L14.8 14.8 L12 22 L9.2 14.8 L2 12 L9.2 9.2 Z"
+              fill="rgba(255,255,255,0.35)" stroke="rgba(255,255,255,0.9)" stroke-width="1.4"/>
+          </svg>`;
+        document.body.appendChild(star);
+        setTimeout(() => star.remove(), 680);
+      }
+    }
+    document.addEventListener('pointerdown', (e) => spawnStars(e.clientX, e.clientY));
+
+    /* Render Shop */
+    function renderAll() {
+      document.getElementById('balance-view').textContent = Number(state.balance).toFixed(2);
+      const grid = document.getElementById('product-grid');
+      document.getElementById('product-count').textContent = `ทั้งหมด ${state.products.length} รายการ`;
+      grid.innerHTML = '';
+
+      state.products.forEach((p) => {
+        const maxStock = p.stocks.length;
+        if (!qtyMap[p.id]) qtyMap[p.id] = 1;
+        if (qtyMap[p.id] > Math.max(1, maxStock)) qtyMap[p.id] = Math.max(1, maxStock);
+        const qty = qtyMap[p.id];
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <h3>${escapeHtml(p.name)}</h3>
+              <span class="badge">คงเหลือ ${maxStock}</span>
+            </div>
+            <div class="muted" style="margin-top:4px">${escapeHtml(p.category || 'สินค้าดิจิทัล')}</div>
+            <div class="price" style="margin-top:10px">${Number(p.price).toFixed(0)} ฿</div>
+          </div>
+          <div>
+            <div class="qty-row">
+              <button class="qty-btn" onclick="changeQty('${p.id}', -1)">-</button>
+              <span class="qty-val">${qty}</span>
+              <button class="qty-btn" onclick="changeQty('${p.id}', 1)">+</button>
+            </div>
+            <button class="primary" style="width:100%;margin-top:10px" ${maxStock === 0 ? 'disabled' : ''} onclick="buyProduct('${p.id}')">
+              ${maxStock === 0 ? 'สินค้าหมด' : `ซื้อเลย (${(p.price * qty).toFixed(0)} ฿)`}
+            </button>
+          </div>`;
+        grid.appendChild(card);
+      });
+
+      renderHistory();
+      if (adminAuthed) renderAdminProducts();
+    }
+
+    function changeQty(id, delta) {
+      const p = state.products.find((x) => x.id === id);
+      if (!p || p.stocks.length === 0) return;
+      const next = (qtyMap[id] || 1) + delta;
+      qtyMap[id] = Math.max(1, Math.min(p.stocks.length, next));
+      renderAll();
+    }
+
+    function buyProduct(id) {
+      const p = state.products.find((x) => x.id === id);
+      if (!p) return;
+      const qty = qtyMap[id] || 1;
+      if (p.stocks.length < qty) return showToast('สต็อกไม่พอ');
+      const total = p.price * qty;
+      if (state.balance < total) return showToast('ยอดเงินไม่พอ กรุณาเติมเงินก่อน');
+
+      const delivered = p.stocks.splice(0, qty);
+      state.balance -= total;
+      state.history.unshift({
+        id: 'ORD-' + Date.now().toString().slice(-6),
+        name: p.name,
+        qty,
+        total,
+        items: delivered,
+        time: new Date().toLocaleString('th-TH')
+      });
+      qtyMap[id] = 1;
+      saveState();
+      renderAll();
+      showToast('รับสินค้าสำเร็จแล้ว');
+    }
+
+    function renderHistory() {
+      const box = document.getElementById('history-list');
+      if (!state.history.length) {
+        box.innerHTML = `<div class="muted">ยังไม่มีประวัติการรับสินค้า</div>`;
+        return;
+      }
+      box.innerHTML = state.history.map((h) => `
+        <div class="history-item">
+          <div>
+            <strong>${escapeHtml(h.name)}</strong> × ${h.qty}
+            <div class="muted">${escapeHtml(h.time)} • ${escapeHtml(h.id)}</div>
+          </div>
+          <div style="color:#ff6b81;font-weight:700">${Number(h.total).toFixed(0)} ฿</div>
+          <div class="code-box">${escapeHtml(h.items.join('\n'))}</div>
+        </div>`).join('');
+    }
+
+    /* Topup Flow (2-minute timer + checkmark) */
+    function openTopup() {
+      clearInterval(timerInterval);
+      document.getElementById('topup-amount').value = '';
+      document.getElementById('topup-step-1').style.display = 'block';
+      document.getElementById('topup-step-2').style.display = 'none';
+      document.getElementById('topup-step-3').style.display = 'none';
+      document.getElementById('topup-modal').classList.add('open');
+    }
+    function closeTopup() {
+      clearInterval(timerInterval);
+      document.getElementById('topup-modal').classList.remove('open');
+    }
+    function goTopupPayment() {
+      const amt = Number(document.getElementById('topup-amount').value);
+      if (!amt || amt <= 0) return showToast('กรอกจำนวนเงินให้ถูกต้อง');
+      pendingTopupAmount = amt;
+
+      document.getElementById('bank-name-view').textContent = state.bank.name;
+      document.getElementById('bank-acc-view').textContent = state.bank.acc;
+      document.getElementById('bank-holder-view').textContent = state.bank.holder;
+      document.getElementById('topup-amount-view').textContent = amt.toFixed(2);
+
+      document.getElementById('topup-step-1').style.display = 'none';
+      document.getElementById('topup-step-2').style.display = 'block';
+
+      const totalSec = 120;
+      let left = totalSec;
+      const fill = document.getElementById('timer-fill');
+      const txt = document.getElementById('timer-text');
+
+      const updateTimer = () => {
+        const m = String(Math.floor(left / 60)).padStart(2, '0');
+        const s = String(left % 60).padStart(2, '0');
+        txt.textContent = `${m}:${s}`;
+        fill.style.width = `${(left / totalSec) * 100}%`;
+      };
+      updateTimer();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        left -= 1;
+        updateTimer();
+        if (left <= 0) {
+          clearInterval(timerInterval);
+          showToast('หมดเวลาชำระเงิน กรุณาทำรายการใหม่');
+          closeTopup();
+        }
+      }, 1000);
+    }
+    function confirmTopupPaid() {
+      clearInterval(timerInterval);
+      state.balance += pendingTopupAmount;
+      saveState();
+      renderAll();
+      document.getElementById('topup-step-2').style.display = 'none';
+      document.getElementById('topup-step-3').style.display = 'block';
+      document.getElementById('topup-done-text').textContent = `เพิ่มยอดเงิน +${pendingTopupAmount.toFixed(2)} บาท เรียบร้อยแล้ว`;
+    }
+
+    /* YouTube Music via Clover Button */
+    function extractYouTubeId(url) {
+      if (!url) return '';
+      const m = url.match(/(?:v=|\/shorts\/|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+    function toggleMusic() {
+      const vid = extractYouTubeId(state.ytUrl);
+      if (!vid) return showToast('ยังไม่ได้ตั้งค่าลิงก์เพลง YouTube ในระบบหลังบ้าน');
+      const holder = document.getElementById('yt-holder');
+      const btn = document.getElementById('clover-music-btn');
+
+      if (!musicPlaying) {
+        holder.innerHTML = `<iframe width="200" height="200" allow="autoplay" src="https://www.youtube.com/embed/${vid}?autoplay=1&loop=1&playlist=${vid}"></iframe>`;
+        musicPlaying = true;
+        btn.classList.add('playing');
+        showToast('กำลังเล่นเพลงพื้นหลัง');
+      } else {
+        holder.innerHTML = '';
+        musicPlaying = false;
+        btn.classList.remove('playing');
+        showToast('หยุดเพลงพื้นหลัง');
+      }
+    }
+
+    /* Admin Panel */
+    function openAdminModal() {
+      document.getElementById('admin-pin-input').value = '';
+      document.getElementById('admin-login').style.display = adminAuthed ? 'none' : 'block';
+      document.getElementById('admin-panel').style.display = adminAuthed ? 'block' : 'none';
+      if (adminAuthed) loadSettingsForm();
+      document.getElementById('admin-modal').classList.add('open');
+    }
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.remove('open');
+    }
+    function loginAdmin() {
+      const pin = document.getElementById('admin-pin-input').value.trim();
+      if (pin !== state.adminPin) return showToast('รหัส PIN ไม่ถูกต้อง');
+      adminAuthed = true;
+      document.getElementById('admin-login').style.display = 'none';
+      document.getElementById('admin-panel').style.display = 'block';
+      loadSettingsForm();
+      renderAdminProducts();
+    }
+    function switchAdminTab(tab) {
+      document.getElementById('tab-products').classList.toggle('active', tab === 'products');
+      document.getElementById('tab-settings').classList.toggle('active', tab === 'settings');
+      document.getElementById('admin-tab-products').style.display = tab === 'products' ? 'block' : 'none';
+      document.getElementById('admin-tab-settings').style.display = tab === 'settings' ? 'block' : 'none';
+    }
+    function addProduct() {
+      const name = document.getElementById('new-p-name').value.trim();
+      const price = Number(document.getElementById('new-p-price').value);
+      const category = document.getElementById('new-p-cat').value.trim() || 'สินค้าดิจิทัล';
+      const stocks = document.getElementById('new-p-stocks').value.split('\n').map((s) => s.trim()).filter(Boolean);
+      if (!name || !price || price <= 0) return showToast('กรอกชื่อและราคาสินค้าให้ครบ');
+
+      state.products.push({ id: 'p-' + Date.now(), name, category, price, stocks });
+      document.getElementById('new-p-name').value = '';
+      document.getElementById('new-p-price').value = '';
+      document.getElementById('new-p-stocks').value = '';
+      saveState();
+      renderAll();
+      showToast('เพิ่มสินค้าแล้ว');
+    }
+    function renderAdminProducts() {
+      const list = document.getElementById('admin-product-list');
+      list.innerHTML = state.products.map((p) => `
+        <div class="admin-row">
+          <div>
+            <strong>${escapeHtml(p.name)}</strong>
+            <div class="muted">${p.price} ฿ • สต็อก ${p.stocks.length}</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button onclick="restockProduct('${p.id}')">+สต็อก</button>
+            <button class="danger" onclick="deleteProduct('${p.id}')">ลบ</button>
+          </div>
+        </div>`).join('');
+    }
+    function restockProduct(id) {
+      const p = state.products.find((x) => x.id === id);
+      if (!p) return;
+      const raw = prompt('วางโค้ด/บัญชีที่ต้องการเพิ่ม (คั่นด้วยเครื่องหมายจุลภาค ,)');
+      if (!raw) return;
+      const lines = raw.split(',').map((s) => s.trim()).filter(Boolean);
+      p.stocks.push(...lines);
+      saveState();
+      renderAll();
+      showToast(`เพิ่มสต็อก ${lines.length} ชิ้น`);
+    }
+    function deleteProduct(id) {
+      state.products = state.products.filter((x) => x.id !== id);
+      saveState();
+      renderAll();
+      showToast('ลบสินค้าแล้ว');
+    }
+    function loadSettingsForm() {
+      document.getElementById('cfg-yt-url').value = state.ytUrl || '';
+      document.getElementById('cfg-bank-name').value = state.bank.name || '';
+      document.getElementById('cfg-bank-acc').value = state.bank.acc || '';
+      document.getElementById('cfg-bank-holder').value = state.bank.holder || '';
+      document.getElementById('cfg-new-pin').value = '';
+    }
+    function saveSettings() {
+      state.ytUrl = document.getElementById('cfg-yt-url').value.trim();
+      state.bank.name = document.getElementById('cfg-bank-name').value.trim();
+      state.bank.acc = document.getElementById('cfg-bank-acc').value.trim();
+      state.bank.holder = document.getElementById('cfg-bank-holder').value.trim();
+      if (musicPlaying) {
+        musicPlaying = false;
+        document.getElementById('clover-music-btn').classList.remove('playing');
+        document.getElementById('yt-holder').innerHTML = '';
+      }
+      saveState();
+      showToast('บันทึกการตั้งค่าแล้ว');
+    }
+    function changeAdminPin() {
+      const nextPin = document.getElementById('cfg-new-pin').value.trim();
+      if (nextPin.length < 4) return showToast('ตั้ง PIN อย่างน้อย 4 ตัวอักษร');
+      state.adminPin = nextPin;
+      document.getElementById('cfg-new-pin').value = '';
+      saveState();
+      showToast('เปลี่ยนรหัส PIN เรียบร้อย');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
